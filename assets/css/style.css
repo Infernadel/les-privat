@@ -1,0 +1,160 @@
+.btn-primary-custom {
+  background-color: #1b75cf;
+  color: white !important;
+  padding: 6px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+}
+
+.btn-primary-custom:hover {
+  background-color: #1667b8;
+}
+
+.btn-danger-custom {
+  background-color: #dc3545;
+  color: white !important;
+  padding: 6px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+}
+
+.btn-danger-custom:hover {
+  background-color: #b02a37;
+}
+
+.btn-secondary-custom {
+  background-color: #6c757d;
+  color: white !important;
+  padding: 6px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+}
+
+.btn-secondary-custom:hover {
+  background-color: #5a6268;
+}
+
+/* ========== TABLE FIXES ========== */
+
+/* Fixed row height untuk semua tabel */
+table td {
+  vertical-align: middle !important;
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  position: relative;
+}
+
+/* Tooltip untuk teks panjang */
+table td[title] {
+  cursor: help;
+}
+
+table td:hover::after {
+  content: attr(data-full-text);
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 1000;
+  background-color: #333;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  white-space: normal;
+  max-width: 300px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  margin-top: 5px;
+  word-wrap: break-word;
+  pointer-events: none;
+}
+
+/* Jika teks pendek, jangan tampilkan tooltip */
+table td:not([data-full-text])::after {
+  display: none;
+}
+
+table tr {
+  height: 55px;
+}
+
+/* Hover effect untuk table rows */
+table tbody tr:hover {
+  background-color: #f8f9fa;
+  transition: background-color 0.2s;
+}
+
+/* Badge styling */
+.badge {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ========== SEARCHBAR STYLING ========== */
+
+input[type="text"].form-control[placeholder*="Cari"] {
+  border-radius: 20px;
+  padding: 10px 20px;
+  border: 2px solid #e0e0e0;
+  transition: all 0.3s;
+}
+
+input[type="text"].form-control[placeholder*="Cari"]:focus {
+  border-color: #1b75cf;
+  box-shadow: 0 0 0 0.2rem rgba(27, 117, 207, 0.25);
+  outline: none;
+}
+
+/* ========== BUTTON IMPROVEMENTS ========== */
+
+.btn-sm {
+  padding: 4px 12px !important;
+  font-size: 13px !important;
+}
+
+.btn-warning {
+  background-color: #ffc107 !important;
+  border-color: #ffc107 !important;
+  color: #000 !important;
+}
+
+.btn-warning:hover {
+  background-color: #e0a800 !important;
+  border-color: #d39e00 !important;
+}
+
+/* ========== MODAL IMPROVEMENTS ========== */
+
+.modal-header {
+  background-color: #f8f9fa;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.modal-title {
+  color: #1b75cf;
+}
+
+/* ========== RESPONSIVE FIXES ========== */
+
+@media (max-width: 768px) {
+  table {
+    font-size: 14px;
+  }
+  
+  .btn-sm {
+    padding: 2px 8px !important;
+    font-size: 11px !important;
+  }
+  
+  table td:hover::after {
+    max-width: 200px;
+  }
+}

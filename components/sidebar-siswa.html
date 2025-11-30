@@ -1,0 +1,70 @@
+<div class="d-flex flex-column p-3 bg-white" style="width: 250px; min-height: 100vh; border-right:1px solid #ddd;">
+  
+  <!-- Header Sidebar -->
+  <div class="mb-3 pb-3 border-bottom">
+    <div class="fs-4 fw-bold text-info" style="font-family: 'Merriweather', serif;">
+      Menu Siswa
+    </div>
+    <div class="small text-muted mt-2" style="font-family: 'Merriweather Sans', sans-serif;">
+      👤 <span id="headerUserName">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Menu Navigation -->
+  <ul class="nav nav-pills flex-column mb-auto">
+    <li class="nav-item mb-1">
+      <a class="nav-link" href="/pages/siswa/program.html" style="font-family: 'Merriweather Sans', sans-serif;">
+        📚 Program
+      </a>
+    </li>
+    <li class="nav-item mb-1">
+      <a class="nav-link" href="/pages/siswa/kelas.html" style="font-family: 'Merriweather Sans', sans-serif;">
+        🎓 Kelas Saya
+      </a>
+    </li>
+    <li class="nav-item mb-1">
+      <a class="nav-link" href="/pages/siswa/jadwal.html" style="font-family: 'Merriweather Sans', sans-serif;">
+        📅 Jadwal
+      </a>
+    </li>
+  </ul>
+
+  <!-- Logout Button -->
+  <div class="mt-auto pt-3 border-top">
+    <a href="#" onclick="logout(); return false;" class="btn btn-danger w-100" style="font-family: 'Merriweather Sans', sans-serif; border-radius: 8px;">
+      🚪 Logout
+    </a>
+  </div>
+
+</div>
+
+<style>
+  .nav-link {
+    color: #333;
+    border-radius: 8px;
+    padding: 10px 15px;
+    transition: all 0.3s;
+  }
+  .nav-link:hover {
+    background-color: #e1f5fe;
+    color: #0277bd;
+  }
+  .nav-link.active {
+    background-color: #03a9f4;
+    color: white;
+  }
+</style>
+
+<script>
+// Highlight active menu
+document.addEventListener('DOMContentLoaded', function() {
+  const currentPath = window.location.pathname;
+  const links = document.querySelectorAll('.nav-link');
+  
+  links.forEach(link => {
+    if (link.getAttribute('href') && currentPath.includes(link.getAttribute('href'))) {
+      link.classList.add('active');
+    }
+  });
+});
+</script>

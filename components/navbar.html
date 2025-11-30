@@ -1,0 +1,53 @@
+<nav class="navbar navbar-expand-lg bg-white border-bottom">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/pages/guest/home.html">Les PrivatKu</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbars">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbars">
+      <ul class="navbar-nav ms-auto" id="navbarMenu">
+        <!-- Will be populated by JavaScript -->
+        <li class="nav-item"><a class="nav-link" href="/pages/guest/home.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="/pages/guest/login.html">Login</a></li>
+        <li class="nav-item"><a class="nav-link" href="/pages/guest/register.html">Daftar</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<script>
+// Update navbar based on auth status
+function updateNavbar() {
+  const user = JSON.parse(localStorage.getItem('user'));
+  const navbarMenu = document.getElementById('navbarMenu');
+  
+  if (!navbarMenu) return;
+
+  if (user) {
+    // Logged in - show user name and logout
+    navbarMenu.innerHTML = `
+      <li class="nav-item">
+        <span class="nav-link text-primary fw-bold">Halo, ${user.nama}</span>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-danger" href="#" onclick="logout(); return false;">Logout</a>
+      </li>
+    `;
+  } else {
+    // Guest - show default menu
+    navbarMenu.innerHTML = `
+      <li class="nav-item"><a class="nav-link" href="/pages/guest/home.html">Home</a></li>
+      <li class="nav-item"><a class="nav-link" href="/pages/guest/login.html">Login</a></li>
+      <li class="nav-item"><a class="nav-link" href="/pages/guest/register.html">Daftar</a></li>
+    `;
+  }
+}
+
+// Run on page load
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', updateNavbar);
+} else {
+  updateNavbar();
+}
+</script>
