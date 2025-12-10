@@ -57,7 +57,6 @@ app.post('/api/auth/register', async (req, res) => {
     if (existing.length > 0) {
       return res.status(400).json({ message: 'Email sudah terdaftar' });
     }
-
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const [userResult] = await pool.query(
@@ -260,38 +259,10 @@ app.post('/api/checkout', authenticateToken, authorizeRole('siswa'), async (req,
 
 // ==================== SISWA ROUTES ====================
 
-app.get('/api/siswa', authenticateToken, authorizeRole('admin'), async (req, res) => {
-  try {
-    const [siswa] = await pool.query(`
-      SELECT u.id, u.nama, u.email, s.jenjang, s.no_hp, s.alamat
-      FROM users u
-      JOIN siswa s ON u.id = s.user_id
-      WHERE u.role = 'siswa'
-      ORDER BY u.created_at DESC
-    `);
-    res.json(siswa);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Terjadi kesalahan server' });
-  }
-});
-
-// DELETE ONLY (siswa tidak bisa ditambah manual)
-app.delete('/api/siswa/:id', authenticateToken, authorizeRole('admin'), async (req, res) => {
-  try {
-    await pool.query('DELETE FROM siswa WHERE user_id = ?', [req.params.id]);
-    await pool.query('DELETE FROM users WHERE id = ?', [req.params.id]);
-    res.json({ message: 'Siswa berhasil dihapus' });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Terjadi kesalahan server' });
-  }
-});
-
 app.get('/api/kelas-saya', authenticateToken, authorizeRole('siswa'), async (req, res) => {
   try {
     const [kelas] = await pool.query(`
-      SELECT ks.*, p.nama_program, u.nama as nama_guru, g.no_hp as hp_guru, ks.status
+      SELECT ks.*, p.nama_program, u.nama as nama_guru, g.no_hp as hp_guru, ks.status, p.id as program_id
       FROM kelas_siswa ks
       JOIN program p ON ks.program_id = p.id
       JOIN guru g ON p.guru_id = g.user_id
@@ -316,6 +287,98 @@ app.get('/api/jadwal-siswa', authenticateToken, authorizeRole('siswa'), async (r
       ORDER BY j.tanggal ASC, j.jam_mulai ASC
     `, [req.user.id]);
     res.json(jadwal);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Terjadi kesalahan server' });
+  }
+});
+
+app.get('/api/siswa', authenticateToken, authorizeRole('admin'), async (req, res) => {
+  try {
+    const [siswa] = await pool.query(`
+      SELECT u.id, u.nama, u.email, s.jenjang, s.no_hp, s.alamat
+      FROM users u
+      JOIN siswa s ON u.id = s.user_id
+      WHERE u.role = 'siswa'
+      ORDER BY u.created_at DESC
+    `);
+    res.json(siswa);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Terjadi kesalahan server' });
+  }
+});
+
+app.post('/api/siswa', authenticateToken, authorizeRole('admin'), async (req, res) => {
+  try {
+    const { nama, email, jenjang, no_hp, alamat } = req.body;
+
+    const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+    if (existing.length > 0) {
+      return res.status(400).json({ message: 'Email sudah terdaftar' });
+    }
+
+    const hashedPassword = await bcrypt.hash('siswa123', 10);
+
+    const [userResult] = await pool.query(
+      'INSERT INTO users (nama, email, password_hash, role) VALUES (?, ?, ?, ?)',
+      [nama, email, hashedPassword, 'siswa']
+    );
+
+    const userId = userResult.insertId;
+
+    await pool.query(
+      'INSERT INTO siswa (user_id, jenjang, no_hp, alamat) VALUES (?, ?, ?, ?)',
+      [userId, jenjang, no_hp, alamat]
+    );
+
+    res.status(201).json({ 
+      message: 'Siswa berhasil ditambahkan',
+      id: userId,
+      email: email,
+      defaultPassword: 'siswa123'
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Terjadi kesalahan server' });
+  }
+});
+
+app.put('/api/siswa/:id', authenticateToken, authorizeRole('admin'), async (req, res) => {
+  try {
+    const { nama, email, jenjang, no_hp, alamat } = req.body;
+    const userId = req.params.id;
+
+    const [existing] = await pool.query(
+      'SELECT id FROM users WHERE email = ? AND id != ?', 
+      [email, userId]
+    );
+    if (existing.length > 0) {
+      return res.status(400).json({ message: 'Email sudah digunakan oleh siswa lain' });
+    }
+
+    await pool.query(
+      'UPDATE users SET nama = ?, email = ? WHERE id = ?', 
+      [nama, email, userId]
+    );
+
+    await pool.query(
+      'UPDATE siswa SET jenjang = ?, no_hp = ?, alamat = ? WHERE user_id = ?',
+      [jenjang, no_hp, alamat, userId]
+    );
+
+    res.json({ message: 'Siswa berhasil diupdate' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Terjadi kesalahan server' });
+  }
+});
+
+app.delete('/api/siswa/:id', authenticateToken, authorizeRole('admin'), async (req, res) => {
+  try {
+    await pool.query('DELETE FROM siswa WHERE user_id = ?', [req.params.id]);
+    await pool.query('DELETE FROM users WHERE id = ?', [req.params.id]);
+    res.json({ message: 'Siswa berhasil dihapus' });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Terjadi kesalahan server' });
@@ -433,6 +496,30 @@ app.get('/api/guru/jadwal', authenticateToken, authorizeRole('guru'), async (req
       ORDER BY j.tanggal ASC, j.jam_mulai ASC
     `, [req.user.id]);
     res.json(jadwal);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Terjadi kesalahan server' });
+  }
+});
+
+
+// GET KELAS YANG DIAJAR GURU
+app.get('/api/guru/kelas', authenticateToken, authorizeRole('guru'), async (req, res) => {
+  try {
+    const [kelas] = await pool.query(`
+      SELECT ks.id, ks.siswa_id, ks.program_id, ks.status,
+             p.nama_program, p.guru_id,
+             us.nama as nama_siswa,
+             ug.nama as nama_guru
+      FROM kelas_siswa ks
+      JOIN program p ON ks.program_id = p.id
+      JOIN users us ON ks.siswa_id = us.id
+      JOIN guru g ON p.guru_id = g.user_id
+      JOIN users ug ON g.user_id = ug.id
+      WHERE p.guru_id = ?
+      ORDER BY ks.created_at DESC
+    `, [req.user.id]);
+    res.json(kelas);
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Terjadi kesalahan server' });

@@ -51,21 +51,21 @@ async function loadJadwal() {
 
 async function loadSiswaAndProgram() {
   try {
-    // Load semua siswa yang aktif di kelas yang diajar guru
-    const allKelas = await apiCall('/kelas');
-    const user = JSON.parse(localStorage.getItem('user'));
+    // Load kelas yang diajar oleh guru ini
+    const myKelas = await apiCall('/guru/kelas'); // GANTI ENDPOINT INI
     
-    // Filter kelas yang guru_id nya sesuai
-    const myKelas = allKelas.filter(k => k.guru_id === user.id && k.status === 'aktif');
+    // Filter hanya yang aktif
+    const activeKelas = myKelas.filter(k => k.status === 'aktif');
     
     // Get unique siswa
-    const uniqueSiswa = [...new Map(myKelas.map(k => [k.siswa_id, {
+    const uniqueSiswa = [...new Map(activeKelas.map(k => [k.siswa_id, {
       id: k.siswa_id,
       nama: k.nama_siswa
     }])).values()];
     
     // Load program yang diajar oleh guru ini
     const allPrograms = await apiCall('/program');
+    const user = JSON.parse(localStorage.getItem('user'));
     programList = allPrograms.filter(p => p.guru_id === user.id);
     
     // Populate dropdown siswa

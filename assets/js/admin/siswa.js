@@ -45,19 +45,20 @@ async function handleTambahSiswa(event) {
   const data = {
     nama: formData.get('nama'),
     email: formData.get('email'),
-    password: '12345678',
     jenjang: formData.get('jenjang'),
     no_hp: formData.get('hp'),
     alamat: formData.get('alamat')
   };
 
   try {
-    await apiCall('/siswa', {
+    const result = await apiCall('/siswa', {
       method: 'POST',
       body: JSON.stringify(data)
     });
 
-    alert('Siswa berhasil ditambahkan');
+    // Show password info
+    alert(`✅ Siswa berhasil ditambahkan!\n\nEmail: ${result.email}\nPassword: ${result.defaultPassword}\n\nSilakan beritahu siswa untuk login dan ganti password.`);
+    
     bootstrap.Modal.getInstance(document.getElementById('modalTambahSiswa')).hide();
     event.target.reset();
     loadSiswa();

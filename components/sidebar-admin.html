@@ -1,4 +1,4 @@
-<div class="d-flex flex-column p-3 bg-white" style="width: 250px; min-height: 100vh; border-right:1px solid #ddd;">
+<div class="d-flex flex-column p-3 bg-white" style="width: 250px; height: calc(100vh - 56px); border-right:1px solid #ddd; position: sticky; top: 0;">
   
   <!-- Header Sidebar -->
   <div class="mb-3 pb-3 border-bottom">
@@ -11,7 +11,7 @@
   </div>
   
   <!-- Menu Navigation -->
-  <ul class="nav nav-pills flex-column mb-auto">
+  <ul class="nav nav-pills flex-column" style="flex-grow: 1; overflow-y: auto;">
     <li class="nav-item mb-1">
       <a class="nav-link" href="/pages/admin/dashboard.html" style="font-family: 'Merriweather Sans', sans-serif;">
         📊 Dashboard
@@ -50,7 +50,7 @@
   </ul>
 
   <!-- Logout Button -->
-  <div class="mt-auto pt-3 border-top">
+  <div class="mt-3 pt-3 border-top" style="flex-shrink: 0;">
     <a href="#" onclick="logout(); return false;" class="btn btn-danger w-100" style="font-family: 'Merriweather Sans', sans-serif; border-radius: 8px;">
       🚪 Logout
     </a>
@@ -70,21 +70,41 @@
     color: #1b75cf;
   }
   .nav-link.active {
-    background-color: #1b75cf;
-    color: white;
+    background-color: #1b75cf !important;
+    color: white !important;
   }
 </style>
 
 <script>
-// Highlight active menu
-document.addEventListener('DOMContentLoaded', function() {
+// Highlight active menu dengan multiple fallback
+function highlightMenu() {
   const currentPath = window.location.pathname;
   const links = document.querySelectorAll('.nav-link');
   
   links.forEach(link => {
-    if (link.getAttribute('href') && currentPath.includes(link.getAttribute('href'))) {
+    if (link.getAttribute('href') && currentPath === link.getAttribute('href')) {
       link.classList.add('active');
     }
   });
+}
+
+// Coba highlight segera
+highlightMenu();
+
+// Coba lagi saat DOMContentLoaded
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', highlightMenu);
+} else {
+  highlightMenu();
+}
+
+// Coba lagi saat window load
+window.addEventListener('load', highlightMenu);
+
+// Coba lagi saat content di-load oleh include.js
+document.addEventListener('contentLoaded', function(e) {
+  if (e.detail.id === 'sidebar') {
+    setTimeout(highlightMenu, 50);
+  }
 });
 </script>
